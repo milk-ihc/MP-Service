@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155e57">
+<title>MP Lab Home Service V7.1</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<style>
+:root{--g:#155e57;--mint:#e8f4f1;--ink:#19312f;--muted:#6b7d7a;--line:#dce7e4;--bg:#f4f7f6;--white:#fff;--orange:#a65a0a;--red:#a33b3b;--blue:#326da8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--g);color:white;padding:16px;position:sticky;top:0;z-index:3}header h1{font-size:20px;margin:2px 0}header small{opacity:.85}
+main{max-width:850px;margin:auto;padding:12px 11px 90px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+nav button{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 4px;font-size:12px;color:var(--ink)}
+nav button.active{background:var(--mint);border-color:#8bb9b0;color:var(--g);font-weight:700}
+.hero{background:linear-gradient(135deg,#155e57,#2b8275);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 8px 22px #155e571c}.hero h2{font-size:20px;margin:0 0 5px}.hero p{font-size:12px;opacity:.88;margin:0}.stat{background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px #19312f08}.stat b{font-size:24px;margin-top:5px}.stat .muted{font-size:12px}.dash-grid{display:grid;grid-template-columns:1fr;gap:10px}.dash-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 12px #19312f08}.dash-card h2{margin-bottom:8px}.dash-accent{border-left:4px solid #2b8275}@media(min-width:620px){.dash-grid{grid-template-columns:1fr 1fr}}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 7px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd9d5;border-radius:10px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:62px;resize:vertical}input[type=file]{padding:8px;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--mint);border-radius:12px;padding:12px}.stat b{display:block;font-size:22px;color:var(--g)}
+button.primary{background:var(--g);color:white;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-weight:700;width:100%;margin-top:12px}
+button.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--g);font:inherit}
+button.danger{color:var(--red)}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.actions button{font-size:12px}.muted{color:var(--muted);font-size:12px}.tag{display:inline-block;border-radius:99px;background:#eef2f1;padding:3px 8px;font-size:11px}
+.tag.ok{background:#e5f4ed;color:#216747}.tag.warn{background:#fff1d9;color:var(--orange)}.tag.blue{background:#eaf2fb;color:var(--blue)}
+.item{border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}
+.preview{display:flex;gap:7px;overflow:auto;margin-top:8px}.preview img{height:95px;width:auto;max-width:130px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.note{background:#fff8e9;border:1px solid #f0dfb8;padding:10px;border-radius:10px;font-size:12px;color:#76501d}
+.hidden{display:none!important}footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:8px;text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:620px){nav{grid-template-columns:repeat(6,1fr)}.stats{grid-template-columns:repeat(4,1fr)}}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.voice-fab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:66px;height:62px;border:0;border-radius:16px;background:#fff;color:var(--g);font:inherit;font-size:10px;font-weight:700;box-shadow:0 4px 14px #0003;cursor:pointer}
+.voice-fab .ic{font-size:24px;line-height:1}
+.voice-fab.on{background:#e8f4f1}
+.voice-fab.listening{background:#fde8e8;color:var(--red);animation:vpulse 1.2s infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 #ff5a5a88}70%{box-shadow:0 0 0 12px #ff5a5a00}100%{box-shadow:0 0 0 0 #ff5a5a00}}
+.voice-backdrop{position:fixed;inset:0;background:#0f2a2766;z-index:25;display:none}
+.voice-backdrop.open{display:block}
+.toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);width:calc(100% - 24px);max-width:520px;background:#19312f;color:#fff;padding:12px 14px;border-radius:14px;z-index:40;box-shadow:0 10px 28px #0005;font-size:14px}
+.toast .actions button{background:#fff;color:var(--g);border:0;border-radius:9px;padding:9px 12px;font-weight:700;font-size:13px}
+.toast .actions button.ghost{background:transparent;color:#cfe5e0;border:1px solid #ffffff40}
+.rem-banner{background:#fff6e6;border:1px solid #f0c987;border-left:5px solid #e08a00;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px #a65a0a14}
+.rem-item{border-top:1px dashed #efd3a0;padding:9px 0}.rem-item:first-of-type{margin-top:8px}
+.voice-assistant{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:560px;max-height:calc(100vh - 20px);overflow:auto;z-index:30;display:none;margin:0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 34px #19312f40}
+.voice-assistant.open{display:block}
+.voice-close{background:#ffffff30;border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;margin-left:8px}
+.voice-interim{min-height:20px;font-size:13px;color:var(--g);font-style:italic;padding:2px 4px 8px}
+.voice-controls button.mic-big{flex:1 1 100%;padding:14px;font-size:16px}
+.voice-controls button.mic-big.listening{background:var(--red)}
+.voice-controls button.secondary{background:#fff;color:var(--g);border:1px solid var(--line)}
+.voice-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.voice-chips button{background:#eef6f4;border:1px solid var(--line);color:var(--g);border-radius:99px;padding:6px 10px;font:inherit;font-size:12px}
+.voice-head{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#155e57,#2b8275);color:#fff;padding:13px;border-radius:13px}
+.voice-state{font-size:11px;background:#ffffff25;padding:5px 9px;border-radius:20px}
+.voice-log{min-height:95px;max-height:230px;overflow:auto;padding:10px 2px;display:flex;flex-direction:column;gap:8px}
+.voice-bubble{max-width:92%;padding:10px 12px;border-radius:13px;font-size:14px;white-space:pre-wrap}
+.voice-bubble.bot{align-self:flex-start;background:#edf6f3}
+.voice-bubble.user{align-self:flex-end;background:#e7f1ff}
+.voice-controls{display:flex;gap:7px;flex-wrap:wrap}
+.voice-controls button,.voice-text-row button{border:0;border-radius:10px;background:#155e57;color:#fff;padding:10px 14px;font-weight:600}
+.voice-text-row{display:flex;gap:7px;margin-top:8px}.voice-text-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}
+.voice-hint{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+</style></head>
+<body>
+<header><div><small>ระบบรับจองและบริหารงานเจาะเลือดที่บ้าน / Walk-in</small><h1>MP Lab Home Service</h1><small id="today"></small></div><button type="button" id="voiceFab" class="voice-fab" onclick="toggleVoicePanel()" aria-label="เปิดผู้ช่วยเสียง"><span class="ic">🎙️</span><span>สั่งเสียง</span></button></header>
+<main>
+<div id="reminderBanner" class="rem-banner hidden" role="alert"></div>
+<nav>
+<button class="active" data-tab="home">ภาพรวม</button>
+<button data-tab="new">รับบริการ</button>
+<button data-tab="list">รายการบริการ</button>
+<button data-tab="patients">ประวัติคนไข้</button>
+<button data-tab="report">รายรับ</button>
+<button data-tab="settings">ตั้งค่า/สำรอง</button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="hero"><h2>สวัสดีค่ะ 👋</h2><p>ภาพรวมการให้บริการ MP Lab · Home Service & Walk-in</p></div>
+<div class="stats">
+<div class="stat"><span class="muted">นัดวันนี้ · ที่บ้าน</span><b id="sToday">0</b><span class="muted">รายการ</span></div>
+<div class="stat"><span class="muted">นัดพรุ่งนี้ · ที่บ้าน</span><b id="sTomorrow">0</b><span class="muted">รายการ</span></div>
+<div class="stat"><span class="muted">บริการเดือนนี้</span><b id="sMonth">0</b><span class="muted">รายการ</span></div>
+<div class="stat"><span class="muted">รับเงินจริงเดือนนี้</span><b id="sIncome">฿0</b></div>
+</div>
+<div class="dash-grid" style="margin-top:12px">
+<div class="dash-card dash-accent"><h2>🔔 เตรียมงานสำหรับวันพรุ่งนี้</h2><div class="muted" id="remLabel">แจ้งเตือนล่วงหน้า 1 วัน เวลา 15:00 น.</div><div id="tomorrowList"></div></div>
+<div class="dash-card"><h2>🧾 รายการบริการล่าสุด</h2><div id="recent"></div></div>
+</div>
+<div class="note" style="margin-top:12px">ต้นแบบนี้เก็บข้อมูลในเบราว์เซอร์ของอุปกรณ์นี้ ยังไม่ซิงก์ข้ามเครื่อง และยังไม่ส่ง Push Notification เมื่อปิดหน้าเว็บ โปรดสำรองข้อมูลเป็นระยะ</div>
+</section>
+
+<section id="new" class="panel">
+<div class="card">
+<h2 id="formHeading">➕ บันทึกบริการใหม่</h2>
+<input id="bookingId" type="hidden">
+<label>ประเภทบริการ *</label><select id="serviceType" onchange="typeChanged()"><option value="Home Service">Home Service – ไปเจาะที่บ้าน</option><option value="Walk-in">Walk-in – คนไข้มาที่คลินิก</option></select>
+<label>ค้นหาคนไข้เดิมด้วยชื่อหรือเบอร์โทร</label><input id="patientSearch" placeholder="พิมพ์ชื่อหรือเบอร์โทร" oninput="showPatientMatches()"><div id="patientMatches" class="muted"></div>
+<label>ชื่อ-นามสกุลคนไข้ *</label><input id="patientName" placeholder="ชื่อคนไข้">
+<div class="row"><div><label>เบอร์โทรศัพท์</label><input id="phone" inputmode="tel"></div><div><label>เบอร์ติดต่อญาติ (ถ้ามี)</label><input id="relativePhone" inputmode="tel"></div></div>
+<label>ที่อยู่บ้านคนไข้</label><textarea id="address" placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ จังหวัด"></textarea>
+<label>ลิงก์พิกัด Google Maps</label><input id="map" placeholder="วางลิงก์ Google Maps">
+<div class="row"><div><label>วันที่รับบริการ / วันที่ไปเจาะ *</label><input id="serviceDate" type="date"></div><div><label>เวลา (เฉพาะ Home Service)</label><input id="serviceTime" type="time" value="08:00"></div></div>
+<div class="row"><div><label>โรงพยาบาล (ไม่บังคับ)</label><input id="hospital" placeholder="พิมพ์ชื่อเอง หรือเว้นว่างได้"></div><div><label>วันที่นัดโรงพยาบาล</label><input id="hospitalDate" type="date"></div></div>
+<label>แนบรูปใบนัดโรงพยาบาล (แนบได้หลายรูป / ทุกครั้งที่รับบริการให้แนบฉบับใหม่)</label><input id="slips" type="file" accept="image/*,application/pdf" multiple><div id="slipPreview" class="preview"></div>
+<label>สิทธิ์รักษาที่อ่านได้จากใบนัด (แก้ไขได้)</label><select id="right"><option value="">-- เลือก/อ่านจากใบนัด --</option><option>ข้าราชการ / เบิกตรง</option><option>บัตรทอง</option><option>ประกันสังคม</option><option>รัฐวิสาหกิจ</option><option>ประกันเอกชน</option><option>ชำระเงินเอง</option><option>อื่น ๆ</option><option>ไม่ระบุในใบนัด</option></select>
+<div class="card" style="padding:12px;margin-top:12px;background:#f8fbfa">
+<h3>📄 อ่านข้อมูลจากใบนัด (OCR)</h3>
+<p class="muted">กดอ่านภาพใบนัดเพื่ออ่านข้อความทั้งหมด รวมชื่อรายการตรวจและเลข Request จากนั้นตรวจทานและแก้ไขก่อนบันทึก</p>
+<button type="button" class="secondary" id="ocrBtn" onclick="runOCR()">อ่านใบนัดที่แนบไว้</button>
+<div id="ocrStatus" class="muted" style="margin-top:7px">รองรับภาพ JPG / PNG / WEBP · PDF ให้แปลงเป็นภาพก่อน</div>
+</div>
+<label>รายการตรวจแล็บทั้งหมด</label><textarea id="tests" placeholder="ระบบจะช่วยอ่านจากภาพ หรือพิมพ์รายการตรวจทั้งหมด"></textarea>
+<label>เลข Request / ข้อความเลขคำขอตรวจจากใบนัด</label><textarea id="requestNumbers" placeholder="ตรวจสอบเลข Request ที่อ่านได้จากใบนัด และแก้ไขได้"></textarea>
+<label>ข้อความ OCR ทั้งหมดจากใบนัด (ใช้ตรวจสอบความครบถ้วน)</label><textarea id="ocrRaw" placeholder="ข้อความที่อ่านจากภาพจะปรากฏตรงนี้ เพื่อให้ตรวจทานกับต้นฉบับ" style="min-height:110px"></textarea>
+<div class="row"><div><label>ค่าตรวจ (บาท)</label><input id="labFee" type="number" min="0" value="0"></div><div><label>ค่าเดินทาง (บาท)</label><input id="travelFee" type="number" min="0" value="0"></div></div>
+<div class="row"><div><label>ค่าบริการเจาะ (บาท)</label><input id="serviceFee" type="number" min="0" value="0"></div><div><label>ส่วนลด (บาท)</label><input id="discount" type="number" min="0" value="0"></div></div>
+<div class="row"><div><label>ยอดรับชำระจริง (บาท)</label><input id="paid" type="number" min="0" value="0"></div><div><label>สถานะชำระเงิน</label><select id="payment"><option>ยังไม่ชำระ</option><option>ชำระบางส่วน</option><option>ชำระแล้ว</option><option>เบิกตรง/รอเรียกเก็บ</option></select></div></div>
+<label>สถานะบริการ</label><select id="status"><option>จองแล้ว</option><option>ยืนยันแล้ว</option><option>ให้บริการแล้ว</option><option>ยกเลิก</option></select>
+<div class="card" style="padding:12px;margin-top:12px;background:#f4faf8">
+<h3>👥 มอบหมายผู้เจาะเลือด</h3>
+<label>ผู้รับผิดชอบงาน</label>
+<select id="assignee"><option value="เจ้าของคลินิก">เจ้าของคลินิก</option><option value="MT part time">MT part time</option></select>
+<label>สถานะการมอบหมาย</label>
+<select id="assignmentStatus"><option>ยังไม่มอบหมาย</option><option>ส่งงานแล้ว</option><option>รับทราบงานแล้ว</option><option>ดำเนินการเจาะแล้ว</option></select>
+<p class="muted">MT part time เปิดลิงก์หน้าเว็บเพื่อดูรายละเอียดงานและแผนที่ได้ โดยรุ่นออนไลน์จะมีปุ่มรับทราบงานแล้ว / เจาะเลือดเรียบร้อยแล้ว และไม่มีสิทธิ์แก้ไขข้อมูลคนไข้ รายการตรวจ หรือยอดเงิน · รุ่นไฟล์นี้ยังไม่รองรับการซิงก์สถานะข้ามเครื่อง</p>
+</div>
+<label>หมายเหตุ</label><textarea id="note"></textarea>
+<button class="primary" onclick="saveBooking()">บันทึกรายการบริการ</button><button class="secondary" style="width:100%;margin-top:8px" onclick="resetForm()">ล้างแบบฟอร์ม</button>
+</div>
+</section>
+
+<section id="list" class="panel"><div class="card"><h2>📋 รายการบริการทั้งหมด</h2><div class="row"><div><label>กรองเดือน</label><input id="filterMonth" type="month" onchange="renderList()"></div><div><label>ประเภทบริการ</label><select id="filterType" onchange="renderList()"><option value="">ทั้งหมด</option><option>Home Service</option><option>Walk-in</option></select></div></div><label>ค้นหาชื่อ / เบอร์โทร</label><input id="listSearch" oninput="renderList()" placeholder="ค้นหา"><div id="bookingList"></div></div></section>
+
+<section id="patients" class="panel"><div class="card"><h2>👤 ประวัติคนไข้</h2><p class="muted">ระบบสร้างประวัติจากข้อมูลคนไข้เมื่อบันทึกบริการ และนำที่อยู่/พิกัดกลับมาใช้กับการจองครั้งถัดไปได้</p><input id="patientFilter" placeholder="ค้นหาชื่อหรือเบอร์โทร" oninput="renderPatients()"><div id="patientList"></div></div></section>
+
+<section id="report" class="panel"><div class="card"><h2>💰 รายงานรายรับรายเดือน</h2><label>เลือกเดือน</label><input id="reportMonth" type="month" onchange="renderReport()"><div class="stats" style="margin-top:10px"><div class="stat"><span class="muted">จำนวนบริการ</span><b id="rCount">0</b></div><div class="stat"><span class="muted">ยอดค่าบริการ</span><b id="rGross">฿0</b></div><div class="stat"><span class="muted">รับเงินจริง</span><b id="rPaid">฿0</b></div><div class="stat"><span class="muted">ค้าง/รอเรียกเก็บ</span><b id="rDue">฿0</b></div></div><div id="rTypes" style="margin-top:14px"></div><div id="rRights" style="margin-top:14px"></div><div class="actions"><button class="secondary" onclick="exportCSV()">ส่งออก CSV</button><button class="secondary" onclick="exportXLSHint()">วิธีเปิดใน Excel</button></div></div></section>
+
+<section id="settings" class="panel">
+<div class="card"><h2>⚙️ ราคามาตรฐาน</h2><p class="muted">ราคานี้จะเติมให้อัตโนมัติเมื่อสร้างรายการใหม่ แต่แก้ไขแยกแต่ละรายการได้</p><label>ค่าตรวจมาตรฐาน</label><input id="rateLab" type="number" min="0"><label>ค่าเดินทางมาตรฐาน</label><input id="rateTravel" type="number" min="0"><label>ค่าบริการเจาะมาตรฐาน</label><input id="rateService" type="number" min="0"><button class="primary" onclick="saveRates()">บันทึกราคามาตรฐาน</button></div>
+<div class="note" style="margin-bottom:12px"><b>หมายเหตุเรื่องการส่งงาน:</b> รุ่นนี้สามารถส่งข้อความรายละเอียดงานและลิงก์แผนที่ผ่าน LINE ได้ แต่ยังไม่ใช่ลิงก์ส่วนตัวสำหรับเปิดหน้ารายละเอียดงานจากเครื่องอื่น เพราะข้อมูลยังเก็บอยู่ในอุปกรณ์นี้เท่านั้น การเปิดดูงานจากมือถือของน้องแบบปลอดภัย พร้อมปุ่มตอบรับ/รายงานผลจากเครื่องน้อง ต้องเชื่อมฐานข้อมูลออนไลน์และระบบเข้าสู่ระบบก่อน</div>
+<div class="card"><h2>💾 สำรองและกู้คืนข้อมูล</h2><p class="muted">ไฟล์สำรองจะรวมประวัติคนไข้ รายการบริการ และไฟล์ใบนัดที่แนบไว้ เก็บไฟล์ไว้ในที่ปลอดภัย</p><button class="primary" onclick="backup()">ดาวน์โหลดไฟล์สำรองทั้งหมด</button><label>กู้คืนจากไฟล์สำรอง</label><input type="file" accept=".json,application/json" onchange="restore(event)"><div class="note" style="margin-top:10px">ข้อมูลคนไข้และรูปใบนัดเป็นข้อมูลส่วนบุคคล อย่าใช้เครื่องสาธารณะ ตั้งรหัสล็อกหน้าจอ และอย่าส่งไฟล์สำรองผ่านช่องทางที่ไม่ปลอดภัย</div></div>
+<div class="card"><h2>⏰ การแจ้งเตือนก่อนวันนัด</h2>
+<div class="row"><div><label>แจ้งเตือนล่วงหน้า</label><select id="remDays"><option value="1">1 วัน</option><option value="2">2 วัน</option><option value="3">3 วัน</option></select></div><div><label>เวลาแจ้งเตือน</label><input id="remTime" type="time" value="15:00"></div></div>
+<label>ข้อความเตือนคนไข้ (ใช้ {ชื่อ} {วันที่} {เวลา} {สถานที่} {รายการตรวจ} แทนข้อมูลจริง)</label><textarea id="remTemplate" style="min-height:130px"></textarea>
+<button class="primary" onclick="saveReminder()">บันทึกการตั้งค่าแจ้งเตือน</button>
+<div class="actions"><button class="secondary" onclick="enableNotify()">🔔 อนุญาตแจ้งเตือนบนเครื่อง</button><button class="secondary" onclick="testReminder()">ทดลองแจ้งเตือน</button><button class="secondary" onclick="resetReminderTemplate()">คืนค่าข้อความเริ่มต้น</button></div>
+<div id="notifyStatus" class="muted" style="margin-top:6px"></div>
+<h3 style="margin-top:16px">📅 เตือนผ่านปฏิทินในมือถือ (เตือนได้แม้ปิดหน้าเว็บ)</h3>
+<p class="muted">ส่งออกนัดที่กำลังจะถึงทั้งหมดเป็นไฟล์ปฏิทิน แล้วเปิดไฟล์เพื่อเพิ่มลงปฏิทินของมือถือ ไฟล์ตั้งเตือนตามวันและเวลาด้านบน และเตือนอีกครั้ง 1 ชั่วโมงก่อนงานที่บ้าน · หากเพิ่มนัดใหม่ ให้ส่งออกใหม่ (นัดเดิมจะไม่ซ้ำในปฏิทินส่วนใหญ่) หรือกด “ลงปฏิทิน” ทีละรายการในหน้ารายการบริการ</p>
+<button class="secondary" style="width:100%" onclick="exportICS()">📅 ส่งออกนัดที่กำลังจะถึงทั้งหมด (.ics)</button>
+<div class="note" style="margin-top:10px;background:#eef6f4;border-color:#cfe3de;color:#19312f"><b>ตั้งค่าครั้งเดียวใน Google Calendar (Android):</b><br>1) เปิดแอป Google Calendar → เมนู ☰ → การตั้งค่า<br>2) เลือกบัญชีของคุณ → การแจ้งเตือนเริ่มต้น<br>3) “กิจกรรม” ตั้งเป็น <b>1 วันก่อน</b> (และเพิ่ม <b>1 ชั่วโมงก่อน</b> ได้)<br>หลังจากนั้นทุกนัดที่กด “เพิ่มลงปฏิทิน” จะเตือนอัตโนมัติ ฟรี และเตือนแม้ปิดหน้าเว็บ · iPhone ไม่ต้องตั้งค่า เพราะไฟล์ตั้งเวลาเตือนให้แล้ว</div>
+<div class="note" style="margin-top:10px">ขณะเปิดหน้าเว็บค้างไว้ ระบบตรวจทุก 30 วินาที เมื่อถึงเวลาจะมีแถบแจ้งเตือนสีส้มด้านบน เสียงเตือน และการสั่น ถ้าเปิดโปรแกรมหลังเวลาแจ้งเตือน แถบจะขึ้นทันที · แต่ถ้าปิดเบราว์เซอร์อยู่ หน้าเว็บจะเตือนเองไม่ได้ ให้ใช้การส่งออกไปปฏิทินด้านบนแทน</div>
+</div></div>
+</section>
+</main>
+<div id="voiceBackdrop" class="voice-backdrop" onclick="closeVoice()"></div>
+<section id="voiceAssistant" class="voice-assistant" role="dialog" aria-label="ผู้ช่วยเสียง MP Lab">
+ <div class="voice-head">
+  <div><strong>🎙️ ผู้ช่วยเสียง MP Lab</strong><div style="color:#d9eeea;font-size:12px">พูดหรือพิมพ์ถามเป็นภาษาไทย</div></div>
+  <div style="display:flex;align-items:center"><span id="voiceState" class="voice-state">พร้อมใช้งาน</span><button type="button" class="voice-close" onclick="closeVoice()" aria-label="ปิด">✕</button></div>
+ </div>
+ <div id="voiceLog" class="voice-log" aria-live="polite">
+  <div class="voice-bubble bot">สวัสดีค่ะ กดปุ่มไมค์แล้วพูดได้เลย เช่น “พรุ่งนี้มีงานกี่ราย” หรือ “รายรับเดือนนี้เท่าไหร่”</div>
+ </div>
+ <div id="voiceInterim" class="voice-interim"></div>
+ <div class="voice-controls">
+  <button type="button" id="voiceStart" class="mic-big" onclick="startVoice()">🎤 กดแล้วพูด</button>
+  <button type="button" class="secondary" onclick="toggleVoiceText()">⌨️ พิมพ์ถาม</button>
+  <button type="button" class="secondary" id="voiceMute" onclick="toggleVoiceMute()">🔊 เสียงตอบ: เปิด</button>
+ </div>
+ <div id="voiceTextRow" class="voice-text-row" style="display:none">
+  <input id="voiceText" placeholder="พิมพ์คำถามหรือคำสั่งภาษาไทย" enterkeyhint="send">
+  <button type="button" onclick="submitVoiceText()">ส่ง</button>
+ </div>
+ <div class="voice-chips">
+  <button type="button" onclick="quickAsk(this)">วันนี้มีนัดกี่ราย</button>
+  <button type="button" onclick="quickAsk(this)">พรุ่งนี้มีงานกี่ราย</button>
+  <button type="button" onclick="quickAsk(this)">งานถัดไป</button>
+  <button type="button" onclick="quickAsk(this)">รายรับเดือนนี้</button>
+  <button type="button" onclick="quickAsk(this)">ต้องเตือนใครบ้าง</button>
+  <button type="button" onclick="quickAsk(this)">ใครค้างชำระ</button>
+  <button type="button" onclick="quickAsk(this)">ทำอะไรได้บ้าง</button>
+ </div>
+ <div class="voice-hint">พูดได้อีก เช่น “ค้นหาสมชาย” · “ค้นหาเบอร์ 0812345678” · “งานของ MT part time” · “รายรับเดือนที่แล้ว” · “เพิ่มนัดใหม่” · การรู้จำเสียงต้องใช้อินเทอร์เน็ต และแนะนำ Google Chrome</div>
+</section>
+<footer>MP Lab Home Service V7.1 · Prototype · บันทึกในอุปกรณ์นี้ · ยังไม่ซิงก์ออนไลน์</footer>
+<script>
+const $=id=>document.getElementById(id), today=new Date();
+const iso=d=>{let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const money=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+let db, bookings=[], patients=[], rates={lab:0,travel:0,service:0}, pendingFiles=[];
+$('today').textContent=today.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('serviceDate').value=iso(today);$('filterMonth').value=iso(today).slice(0,7);$('reportMonth').value=iso(today).slice(0,7);
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('MPHomeServiceV2',1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains('bookings'))d.createObjectStore('bookings',{keyPath:'id'});if(!d.objectStoreNames.contains('patients'))d.createObjectStore('patients',{keyPath:'id'});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+function all(store){return new Promise((res,rej)=>{let r=tx(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(store,obj){return new Promise((res,rej)=>{let r=tx(store,'readwrite').put(obj);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function del(store,id){return new Promise((res,rej)=>{let r=tx(store,'readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function total(b){return Math.max(0,(+b.labFee||0)+(+b.travelFee||0)+(+b.serviceFee||0)-(+b.discount||0))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='list')renderList();if(b.dataset.tab==='patients')renderPatients();if(b.dataset.tab==='report')renderReport()});
+$('slips').addEventListener('change',async e=>{pendingFiles=[];for(const f of e.target.files){if(f.size>8*1024*1024){alert('ไฟล์ '+f.name+' มีขนาดเกิน 8 MB');continue}pendingFiles.push({name:f.name,type:f.type,data:await toData(f)})}renderSlipPreview()});
+function toData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function renderSlipPreview(){ $('slipPreview').innerHTML=pendingFiles.map((f,i)=>f.type.startsWith('image/')?`<div><img src="${f.data}" alt="ใบนัด"><div class="muted">${esc(f.name)}</div></div>`:`<div class="tag">${esc(f.name)}</div>`).join('') }
+
+async function runOCR(){
+ const images=pendingFiles.filter(f=>f.type&&f.type.startsWith('image/'));
+ if(!images.length){alert('กรุณาแนบภาพใบนัด JPG, PNG หรือ WEBP ก่อนค่ะ');return}
+ if(!window.Tesseract){alert('ยังโหลดระบบ OCR ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');return}
+ const btn=$('ocrBtn');btn.disabled=true;$('ocrStatus').textContent='กำลังอ่านภาพใบนัด... กรุณารอสักครู่';
+ try{
+  let chunks=[];
+  for(let i=0;i<images.length;i++){
+   $('ocrStatus').textContent=`กำลังอ่านภาพ ${i+1}/${images.length} ...`;
+   const result=await Tesseract.recognize(images[i].data,'tha+eng',{logger:m=>{if(m.status==='recognizing text')$('ocrStatus').textContent=`ภาพ ${i+1}/${images.length}: กำลังอ่านข้อความ ${Math.round((m.progress||0)*100)}%`}});
+   chunks.push(`--- ${images[i].name} ---\n${result.data.text||''}`);
+  }
+  const raw=chunks.join('\n\n');
+  $('ocrRaw').value=raw;
+  // Preserve every OCR line in the lab field so that no potentially relevant line is silently discarded.
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const requestLines=lines.filter(x=>/(request|req\.?|เลขที่|เลขคำขอ|accession|lab\s*no)/i.test(x));
+  if(!$('tests').value.trim())$('tests').value=lines.filter(x=>!requestLines.includes(x)).join('\n');
+  if(!$('requestNumbers').value.trim())$('requestNumbers').value=requestLines.join('\n');
+  $('ocrStatus').textContent='อ่านเสร็จแล้ว กรุณาเทียบกับภาพใบนัดทุกบรรทัด โดยเฉพาะชื่อรายการตรวจและเลข Request ก่อนบันทึก';
+ }catch(e){console.error(e);$('ocrStatus').textContent='อ่านภาพไม่สำเร็จ กรุณาลองภาพที่คมชัดขึ้น หรือพิมพ์ข้อมูลเอง';alert('OCR อ่านภาพไม่สำเร็จ: '+(e.message||e))}
+ finally{btn.disabled=false}
+}
+function typeChanged(){let walk=$('serviceType').value==='Walk-in';$('serviceTime').disabled=walk;$('map').placeholder=walk?'ไม่จำเป็นสำหรับ Walk-in':'วางลิงก์ Google Maps';}
+function showPatientMatches(){let q=$('patientSearch').value.trim().toLowerCase();if(!q){$('patientMatches').innerHTML='';return}let found=patients.filter(p=>(p.name+' '+(p.phone||'')).toLowerCase().includes(q)).slice(0,6);$('patientMatches').innerHTML=found.map(p=>`<div class="item"><button class="secondary" onclick="selectPatient('${p.id}')">${esc(p.name)} · ${esc(p.phone||'-')}</button></div>`).join('')||'ไม่พบประวัติเดิม'}
+function selectPatient(id){let p=patients.find(x=>x.id===id);if(!p)return;$('patientName').value=p.name;$('phone').value=p.phone||'';$('relativePhone').value=p.relativePhone||'';$('address').value=p.address||'';$('map').value=p.map||'';$('patientMatches').innerHTML='<span class="tag ok">ดึงข้อมูลคนไข้เดิมแล้ว</span>'}
+function resetForm(){['bookingId','patientSearch','patientName','phone','relativePhone','address','map','hospital','hospitalDate','tests','requestNumbers','ocrRaw','discount','paid','note'].forEach(id=>$(id).value='');$('serviceType').value='Home Service';$('serviceDate').value=iso(today);$('serviceTime').value='08:00';$('right').value='';$('status').value='จองแล้ว';$('assignee').value='เจ้าของคลินิก';$('assignmentStatus').value='ยังไม่มอบหมาย';$('payment').value='ยังไม่ชำระ';$('labFee').value=rates.lab;$('travelFee').value=rates.travel;$('serviceFee').value=rates.service;$('slips').value='';pendingFiles=[];renderSlipPreview();$('formHeading').textContent='➕ บันทึกบริการใหม่';$('patientMatches').innerHTML='';typeChanged()}
+async function saveBooking(){if(!$('patientName').value.trim()||!$('serviceDate').value){alert('กรุณากรอกชื่อคนไข้และวันที่รับบริการ');return}
+let id=$('bookingId').value||('B'+Date.now()), old=bookings.find(b=>b.id===id),p=patients.find(x=>x.phone&&x.phone===$('phone').value.trim()&&$('phone').value.trim());
+let patientId=old?.patientId||p?.id||('P'+Date.now());
+let person={id:patientId,name:$('patientName').value.trim(),phone:$('phone').value.trim(),relativePhone:$('relativePhone').value.trim(),address:$('address').value.trim(),map:$('map').value.trim(),updatedAt:new Date().toISOString()};
+await put('patients',person);
+let files=pendingFiles.length?pendingFiles:(old?.slips||[]);
+let b={id,patientId,type:$('serviceType').value,date:$('serviceDate').value,time:$('serviceTime').value,name:person.name,phone:person.phone,relativePhone:person.relativePhone,address:person.address,map:person.map,hospital:$('hospital').value,hospitalDate:$('hospitalDate').value,slips:files,right:$('right').value,tests:$('tests').value,requestNumbers:$('requestNumbers').value,ocrRaw:$('ocrRaw').value,labFee:+$('labFee').value,travelFee:+$('travelFee').value,serviceFee:+$('serviceFee').value,discount:+$('discount').value,paid:+$('paid').value,payment:$('payment').value,status:$('status').value,assignee:$('assignee').value,assignmentStatus:$('assignmentStatus').value,note:$('note').value,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+await put('bookings',b);await refresh();resetForm();showSavedToast(b)}
+function bookingCard(b){let docs=(b.slips||[]).length;return `<div class="item"><b>${esc(b.date)} ${b.type==='Home Service'?esc(b.time):''} · ${esc(b.name)}</b> <span class="tag ${b.type==='Walk-in'?'blue':'ok'}">${esc(b.type)}</span> <span class="tag">${esc(b.status)}</span><div class="muted">${esc(b.phone)} · ${esc(b.right||'ไม่ระบุสิทธิ์')} · ใบนัด ${docs} ไฟล์</div><div>ยอด ${money(total(b))} · รับแล้ว ${money(b.paid)} · ${esc(b.payment)}</div>
+<div class="muted">ผู้รับผิดชอบ: ${esc(b.assignee||'เจ้าของคลินิก')} · สถานะงาน: ${esc(b.assignmentStatus||'ยังไม่มอบหมาย')}</div>
+<div class="actions">${b.map?`<button class="secondary" onclick="window.open('${esc(b.map)}','_blank')">เปิดแผนที่</button>`:''}
+${b.type==='Home Service'?`<button class="secondary" onclick="shareAssignment('${b.id}')">ส่งรายละเอียดผ่าน LINE</button><button class="secondary" onclick="setAssignmentStatus('${b.id}','รับทราบงานแล้ว')">รับทราบแล้ว</button><button class="secondary" onclick="setAssignmentStatus('${b.id}','ดำเนินการเจาะแล้ว')">เจาะแล้ว</button>`:''}
+${b.status!=='ยกเลิก'&&b.date>=iso(new Date())?`<button class="secondary" onclick="remindSMS('${b.id}')">💬 เตือนคนไข้</button><button class="secondary" onclick="addToCalendar('${b.id}')">📅 ลงปฏิทิน</button>`:''}${b.patientReminded?'<span class="tag ok">✓ เตือนคนไข้แล้ว</span>':''}<button class="secondary" onclick="showDocs('${b.id}')">ดูใบนัด</button><button class="secondary" onclick="editBooking('${b.id}')">แก้ไข</button><button class="secondary danger" onclick="deleteBooking('${b.id}')">ลบ</button></div></div>`}
+
+async function setAssignmentStatus(id,status){
+ const b=bookings.find(x=>x.id===id);if(!b)return;
+ b.assignmentStatus=status;b.updatedAt=new Date().toISOString();
+ await put('bookings',b);await refresh();
+}
+function shareAssignment(id){
+ const b=bookings.find(x=>x.id===id);if(!b)return;
+ if((b.assignee||'เจ้าของคลินิก')!=='MT part time'){
+  if(!confirm('รายการนี้ยังมอบหมายให้เจ้าของคลินิก ต้องการส่งรายละเอียดให้MT part timeหรือไม่?'))return;
+ }
+ const lines=[
+  '📋 งานเจาะเลือด MP Lab',
+  'ผู้รับผิดชอบ: '+(b.assignee||'เจ้าของคลินิก'),
+  'วันที่: '+b.date+' เวลา: '+(b.time||'-'),
+  'ชื่อผู้รับบริการ: '+b.name,
+  'โทรศัพท์: '+(b.phone||'-'),
+  'ที่อยู่: '+(b.address||'-'),
+  'รายการตรวจ: '+(b.tests||'-'),
+  'เลข Request: '+(b.requestNumbers||'-'),
+  'หมายเหตุ: '+(b.note||'-'),
+  b.map?'แผนที่: '+b.map:'',
+  '',
+  'โปรดใช้ข้อมูลนี้เพื่อดูรายละเอียดงานเท่านั้น หากต้องการเปลี่ยนแปลงข้อมูลให้ติดต่อผู้ดูแล MP Lab'
+ ].filter(Boolean);
+ const url='https://line.me/R/msg/text/?'+encodeURIComponent(lines.join('\n'));
+ window.open(url,'_blank');
+ b.assignmentStatus='ส่งรายละเอียดผ่าน LINE แล้ว';
+ put('bookings',b).then(refresh);
+}
+function renderList(){let m=$('filterMonth').value,t=$('filterType').value,q=$('listSearch').value.toLowerCase();let arr=bookings.filter(b=>(!m||b.date.startsWith(m))&&(!t||b.type===t)&&(!q||(b.name+' '+b.phone).toLowerCase().includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));$('bookingList').innerHTML=arr.length?arr.map(bookingCard).join(''):'<p class="muted">ไม่พบรายการ</p>'}
+function showDocs(id){let b=bookings.find(x=>x.id===id);if(!b)return;let w=window.open('','_blank');if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต Pop-up');return}w.document.write('<title>ใบนัด '+esc(b.name)+'</title><h2>'+esc(b.name)+' · '+esc(b.date)+'</h2>');(b.slips||[]).forEach(f=>{if(f.type.startsWith('image/'))w.document.write('<img style="max-width:95%;display:block;margin:15px auto" src="'+f.data+'">');else w.document.write('<p>'+esc(f.name)+' (ไฟล์แนบ)</p>')})}
+async function editBooking(id){let b=bookings.find(x=>x.id===id);if(!b)return;let map={bookingId:'id',serviceType:'type',serviceDate:'date',serviceTime:'time',patientName:'name',phone:'phone',relativePhone:'relativePhone',address:'address',map:'map',hospital:'hospital',hospitalDate:'hospitalDate',right:'right',tests:'tests',requestNumbers:'requestNumbers',ocrRaw:'ocrRaw',labFee:'labFee',travelFee:'travelFee',serviceFee:'serviceFee',discount:'discount',paid:'paid',payment:'payment',status:'status',assignee:'assignee',assignmentStatus:'assignmentStatus',note:'note'};Object.entries(map).forEach(([el,k])=>$(el).value=b[k]??'');pendingFiles=b.slips||[];renderSlipPreview();$('formHeading').textContent='✏️ แก้ไขรายการบริการ';typeChanged();document.querySelector('[data-tab="new"]').click();window.scrollTo(0,0)}
+async function deleteBooking(id){if(!confirm('ยืนยันลบรายการบริการนี้?'))return;await del('bookings',id);await refresh()}
+function renderPatients(){let q=$('patientFilter').value.toLowerCase().replace(/\s+/g,''),arr=patients.filter(p=>((p.name||'')+(p.phone||'')).toLowerCase().replace(/[\s-]+/g,'').includes(q));$('patientList').innerHTML=arr.map(p=>{let n=bookings.filter(b=>b.patientId===p.id).length;return `<div class="item"><b>${esc(p.name)}</b><div class="muted">${esc(p.phone||'-')} · เคยรับบริการ ${n} ครั้ง</div><div class="muted">${esc(p.address||'ไม่มีที่อยู่')} </div><div class="actions"><button class="secondary" onclick="selectPatient('${p.id}');document.querySelector('[data-tab=new]').click()">จอง/บันทึกบริการใหม่</button></div></div>`}).join('')||'<p class="muted">ไม่พบประวัติคนไข้</p>'}
+function renderReport(){let m=$('reportMonth').value,arr=bookings.filter(b=>b.date.startsWith(m)&&b.status!=='ยกเลิก'),gross=arr.reduce((s,b)=>s+total(b),0),paid=arr.reduce((s,b)=>s+(+b.paid||0),0);$('rCount').textContent=arr.length;$('rGross').textContent=money(gross);$('rPaid').textContent=money(paid);$('rDue').textContent=money(Math.max(0,gross-paid));let byType=['Home Service','Walk-in'].map(t=>({t,a:arr.filter(b=>b.type===t)}));$('rTypes').innerHTML='<h3>แยกตามช่องทางบริการ</h3>'+byType.map(x=>`<div class="item"><b>${x.t}</b><div>${x.a.length} รายการ · ค่าบริการ ${money(x.a.reduce((s,b)=>s+total(b),0))} · รับเงินจริง ${money(x.a.reduce((s,b)=>s+(+b.paid||0),0))}</div></div>`).join('');let rights=[...new Set(arr.map(b=>b.right||'ไม่ระบุสิทธิ์'))];$('rRights').innerHTML='<h3>แยกตามสิทธิ์จากใบนัด</h3>'+rights.map(r=>`<div class="item">${esc(r)} · ${arr.filter(b=>(b.right||'ไม่ระบุสิทธิ์')===r).length} รายการ · ${money(arr.filter(b=>(b.right||'ไม่ระบุสิทธิ์')===r).reduce((s,b)=>s+total(b),0))}</div>`).join('')}
+function renderHome(){let t=iso(today),tom=iso(new Date(today.getFullYear(),today.getMonth(),today.getDate()+1)),active=bookings.filter(b=>b.status!=='ยกเลิก'),month=active.filter(b=>b.date.startsWith(t.slice(0,7)));$('sToday').textContent=active.filter(b=>b.type==='Home Service'&&b.date===t).length;$('sTomorrow').textContent=active.filter(b=>b.type==='Home Service'&&b.date===tom).length;$('sMonth').textContent=month.length;$('sIncome').textContent=money(month.reduce((s,b)=>s+(+b.paid||0),0));let tomorrow=active.filter(b=>b.date===tom).sort((a,b)=>(a.time||'').localeCompare(b.time||''));$('tomorrowList').innerHTML=tomorrow.length?tomorrow.map(reminderItem).join(''):'<p class="muted">ไม่มีนัดในวันพรุ่งนี้</p>';$('remLabel').textContent=`แจ้งเตือนล่วงหน้า ${reminder.days} วัน เวลา ${reminder.time} น. · กดปุ่มเพื่อส่งข้อความเตือนคนไข้`;let recent=[...active].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('recent').innerHTML=recent.length?recent.map(b=>`<div class="item"><b>${esc(b.date)} · ${esc(b.name)}</b><div class="muted">${esc(b.type)} · ${money(total(b))}</div></div>`).join(''):'<p class="muted">ยังไม่มีรายการ</p>'}
+function renderAll(){renderHome();renderList();renderPatients();renderReport();renderReminderBanner()}
+async function refresh(){bookings=await all('bookings');patients=await all('patients');let s=await all('settings');let x=s.find(a=>a.id==='rates');if(x)rates=x.value;let rm=s.find(a=>a.id==='reminder');if(rm)reminder={...reminder,...rm.value};renderAll()}
+async function saveRates(){rates={lab:+$('rateLab').value,travel:+$('rateTravel').value,service:+$('rateService').value};await put('settings',{id:'rates',value:rates});alert('บันทึกราคามาตรฐานแล้ว')}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let head=['วันที่','เวลา','ประเภท','ชื่อ','โทรศัพท์','โรงพยาบาล','วันที่นัด รพ.','สิทธิ์','รายการตรวจทั้งหมด','เลข Request','ข้อความ OCR','ค่าตรวจ','เดินทาง','ค่าบริการ','ส่วนลด','ยอดค่าบริการ','รับเงินจริง','สถานะชำระ','สถานะบริการ'];let rows=bookings.map(b=>[b.date,b.time,b.type,b.name,b.phone,b.hospital,b.hospitalDate,b.right,b.tests,b.requestNumbers,b.ocrRaw,b.labFee,b.travelFee,b.serviceFee,b.discount,total(b),b.paid,b.payment,b.status]);let csv='\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'MP_Lab_Home_Service.csv')}
+function exportXLSHint(){alert('ส่งออก CSV แล้วสามารถเปิดด้วย Excel ได้ หากต้องการไฟล์ .xlsx จะพัฒนาเพิ่มในรุ่นถัดไป')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+async function backup(){let data={version:2,bookings,patients,rates,reminder,exportedAt:new Date().toISOString()};download(new Blob([JSON.stringify(data)],{type:'application/json'}),'MP_Home_Service_Backup.json')}
+async function restore(e){let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.bookings)||!Array.isArray(d.patients))throw 0;if(!confirm('การกู้คืนจะแทนที่ข้อมูลปัจจุบันทั้งหมด ต้องการดำเนินการหรือไม่?'))return;let clear=(s)=>new Promise((res,rej)=>{let r=db.transaction(s,'readwrite').objectStore(s).clear();r.onsuccess=res;r.onerror=()=>rej(r.error)});await clear('bookings');await clear('patients');for(let b of d.bookings)await put('bookings',b);for(let p of d.patients)await put('patients',p);rates=d.rates||rates;await put('settings',{id:'rates',value:rates});if(d.reminder){reminder={...reminder,...d.reminder};await put('settings',{id:'reminder',value:reminder});fillReminderForm()}await refresh();alert('กู้คืนข้อมูลสำเร็จ')}catch(err){alert('ไฟล์สำรองไม่ถูกต้องหรืออ่านไม่ได้')}}
+// ===== Reminder system =====
+const DEFAULT_REM_TPL='สวัสดีค่ะ คุณ{ชื่อ}\nMP Lab ขอแจ้งเตือนนัดเจาะเลือด{สถานที่}\n{วันที่} {เวลา}\nกรุณาเตรียมใบนัดโรงพยาบาลและบัตรประชาชน หากแพทย์สั่งให้งดน้ำงดอาหาร กรุณางดตามคำแนะนำ\nหากต้องการเลื่อนนัด กรุณาแจ้ง MP Lab ล่วงหน้าค่ะ ขอบคุณค่ะ';
+let reminder={days:1,time:'15:00',template:DEFAULT_REM_TPL};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function thDate(d){return new Date(d+'T00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}
+function remTargetISO(){const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+(+reminder.days||1)))}
+function remLabelWord(){return (+reminder.days||1)===1?'พรุ่งนี้':`อีก ${reminder.days} วัน`}
+function remList(d){return bookings.filter(b=>b.status!=='ยกเลิก'&&b.date===d).sort((a,b)=>(a.type===b.type?0:a.type==='Home Service'?-1:1)||(a.time||'').localeCompare(b.time||''))}
+function reminderDue(){return new Date().toTimeString().slice(0,5)>=(reminder.time||'15:00')}
+function reminderMsg(b){
+ return (reminder.template||DEFAULT_REM_TPL)
+  .replace(/\{ชื่อ\}/g,b.name||'')
+  .replace(/\{วันที่\}/g,thDate(b.date))
+  .replace(/\{เวลา\}/g,b.type==='Home Service'&&b.time?'เวลา '+b.time.replace(':','.')+' น.':'')
+  .replace(/\{สถานที่\}/g,b.type==='Home Service'?'ที่บ้าน':'ที่คลินิก')
+  .replace(/\{รายการตรวจ\}/g,b.tests||'-');
+}
+async function markReminded(id,via){const b=bookings.find(x=>x.id===id);if(!b)return;b.patientReminded={at:new Date().toISOString(),via};await put('bookings',b);await refresh()}
+function remindSMS(id){
+ const b=bookings.find(x=>x.id===id);if(!b)return;
+ if(!b.phone){alert('รายการนี้ไม่มีเบอร์โทรคนไข้ ลองส่งผ่าน LINE แทนค่ะ');return}
+ const url='sms:'+b.phone.replace(/[^\d+]/g,'')+(isIOS()?'&':'?')+'body='+encodeURIComponent(reminderMsg(b));
+ markReminded(id,'SMS');location.href=url;
+}
+function remindLINE(id){const b=bookings.find(x=>x.id===id);if(!b)return;window.open('https://line.me/R/msg/text/?'+encodeURIComponent(reminderMsg(b)),'_blank');markReminded(id,'LINE')}
+function remindCall(id){const b=bookings.find(x=>x.id===id);if(!b||!b.phone)return;markReminded(id,'โทร');location.href='tel:'+b.phone.replace(/[^\d+]/g,'')}
+function reminderItem(b){
+ const r=b.patientReminded;
+ return `<div class="rem-item"><b>${b.type==='Home Service'&&b.time?esc(b.time)+' · ':''}${esc(b.name)}</b> <span class="tag ${b.type==='Walk-in'?'blue':'ok'}">${esc(b.type)}</span> ${r?`<span class="tag ok">✓ เตือนคนไข้แล้ว (${esc(r.via)})</span>`:'<span class="tag warn">ยังไม่ได้เตือนคนไข้</span>'}
+<div class="muted">${esc(b.phone||'ไม่มีเบอร์')}${b.address?' · '+esc(b.address):''} · สิทธิ์ ${esc(b.right||'ไม่ระบุ')} · ${esc(b.assignee||'เจ้าของคลินิก')}</div>
+<div class="actions"><button class="secondary" onclick="remindSMS('${b.id}')">💬 SMS เตือน</button><button class="secondary" onclick="remindLINE('${b.id}')">LINE เตือน</button>${b.phone?`<button class="secondary" onclick="remindCall('${b.id}')">📞 โทร</button>`:''}${b.map?`<button class="secondary" onclick="window.open('${esc(b.map)}','_blank')">แผนที่</button>`:''}</div></div>`;
+}
+function renderReminderBanner(){
+ const el=$('reminderBanner');if(!el)return;
+ const d=remTargetISO(),list=remList(d),key=iso(new Date())+'|'+d;
+ if(!reminderDue()||!list.length||lsGet('mpRemDismiss')===key){el.classList.add('hidden');return}
+ const pending=list.filter(b=>!b.patientReminded).length;
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>🔔 ${remLabelWord()} (${thDate(d)}) มีนัด ${list.length} ราย</b><div class="muted">${pending?`ยังไม่ได้เตือนคนไข้ ${pending} ราย · กดส่ง SMS หรือ LINE ได้เลย`:'เตือนคนไข้ครบทุกรายแล้ว 👍'}</div></div><button class="secondary" onclick="dismissReminder()">รับทราบ</button></div>${list.map(reminderItem).join('')}`;
+ el.classList.remove('hidden');
+}
+function dismissReminder(){lsSet('mpRemDismiss',iso(new Date())+'|'+remTargetISO());renderReminderBanner()}
+let audioCtx=null;
+document.addEventListener('click',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}},{once:false,passive:true});
+function beep(){try{if(!audioCtx)return;[0,0.35].forEach(t=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(audioCtx.destination);const s=audioCtx.currentTime+t;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.3,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.28);o.start(s);o.stop(s+0.3)})}catch(e){}}
+function fireAlert(title,body){
+ let shown=false;
+ if('Notification'in window&&Notification.permission==='granted'){
+  // Android Chrome forbids `new Notification` without a service worker; it throws, so fall back to banner/sound.
+  try{new Notification(title,{body,tag:'mp-reminder',requireInteraction:true});shown=true}catch(e){}
+ }
+ try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+ beep();
+ return shown;
+}
+function checkReminders(){
+ renderReminderBanner();
+ if(!reminderDue())return;
+ const d=remTargetISO(),val=iso(new Date())+'|'+d;
+ if(lsGet('mpRemNotified')===val)return;
+ lsSet('mpRemNotified',val);
+ const list=remList(d);if(!list.length)return;
+ const pending=list.filter(b=>!b.patientReminded).length;
+ fireAlert(`MP Lab · ${remLabelWord()}มีนัด ${list.length} ราย`,list.slice(0,5).map(b=>(b.time&&b.type==='Home Service'?b.time+' ':'')+b.name).join(', ')+(pending?` · ยังไม่ได้เตือนคนไข้ ${pending} ราย`:''));
+}
+setInterval(checkReminders,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkReminders()});
+function fillReminderForm(){$('remDays').value=String(reminder.days||1);$('remTime').value=reminder.time||'15:00';$('remTemplate').value=reminder.template||DEFAULT_REM_TPL}
+async function saveReminder(){
+ reminder={days:+$('remDays').value||1,time:$('remTime').value||'15:00',template:$('remTemplate').value.trim()||DEFAULT_REM_TPL};
+ await put('settings',{id:'reminder',value:reminder});
+ try{localStorage.removeItem('mpRemNotified');localStorage.removeItem('mpRemDismiss')}catch(e){}
+ renderAll();checkReminders();alert(`บันทึกแล้ว ระบบจะเตือนล่วงหน้า ${reminder.days} วัน เวลา ${reminder.time} น.`);
+}
+function resetReminderTemplate(){$('remTemplate').value=DEFAULT_REM_TPL}
+async function enableNotify(){
+ if(!('Notification'in window)){$('notifyStatus').textContent='เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนของระบบ จะใช้แถบแจ้งเตือน เสียง และการสั่นแทน';return}
+ const p=await Notification.requestPermission();
+ $('notifyStatus').textContent=p==='granted'?'อนุญาตแล้ว ลองกด “ทดลองแจ้งเตือน” เพื่อตรวจสอบ':'ยังไม่ได้อนุญาต ระบบจะใช้แถบแจ้งเตือน เสียง และการสั่นแทน';
+}
+function testReminder(){
+ const shown=fireAlert('MP Lab · ทดลองแจ้งเตือน','ถ้าเห็นข้อความนี้ แปลว่าการแจ้งเตือนบนเครื่องใช้งานได้');
+ const d=remTargetISO(),n=remList(d).length;
+ $('notifyStatus').textContent=(shown?'✓ ส่งการแจ้งเตือนของระบบแล้ว':'ระบบนี้ไม่แสดงการแจ้งเตือนแบบป๊อปอัป (มักเป็น Chrome บน Android หรือยังไม่อนุญาต) จะใช้แถบสีส้ม เสียง และการสั่นแทน')+` · ${remLabelWord()}มีนัด ${n} ราย`;
+ try{localStorage.removeItem('mpRemDismiss')}catch(e){}
+ if(n){const el=$('reminderBanner');const saved=reminder.time;reminder.time='00:00';renderReminderBanner();reminder.time=saved;el.scrollIntoView({behavior:'smooth'})}
+}
+let toastTimer=null;
+function showSavedToast(b){
+ let t=$('saveToast');if(!t){t=document.createElement('div');t.id='saveToast';t.className='toast';document.body.appendChild(t)}
+ const canCal=b.status!=='ยกเลิก'&&b.date>=iso(new Date());
+ t.innerHTML=`<div>✅ บันทึกนัด <b>${esc(b.name)}</b> แล้ว${canCal?'<br><span style="opacity:.85;font-size:12px">เพิ่มลงปฏิทินมือถือ เพื่อให้เตือนแม้ปิดหน้าเว็บ</span>':''}</div><div class="actions">${canCal?`<button onclick="addToCalendar('${b.id}');hideToast()">📅 เพิ่มลงปฏิทิน</button>`:''}<button class="ghost" onclick="hideToast()">ปิด</button></div>`;
+ t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,canCal?15000:4000);
+}
+function hideToast(){const t=$('saveToast');if(t)t.style.display='none'}
+// ----- Calendar -----
+const pad2=n=>String(n).padStart(2,'0');
+function calTitle(b){return `เจาะเลือด${b.type==='Home Service'?'ที่บ้าน':' Walk-in'}: ${b.name}`}
+function calDetails(b){return [b.phone&&'โทร: '+b.phone,b.tests&&'รายการตรวจ: '+b.tests,b.requestNumbers&&'เลข Request: '+b.requestNumbers,'ผู้รับผิดชอบ: '+(b.assignee||'เจ้าของคลินิก'),b.map&&'แผนที่: '+b.map,b.note&&'หมายเหตุ: '+b.note].filter(Boolean).join('\n')}
+function gcalLink(b){
+ const ds=b.date.replace(/-/g,'');let dates;
+ if(b.type==='Home Service'&&b.time){const [h,m]=b.time.split(':').map(Number),e=new Date(2000,0,1,h,m+45);dates=`${ds}T${pad2(h)}${pad2(m)}00/${ds}T${pad2(e.getHours())}${pad2(e.getMinutes())}00`}
+ else{const n=new Date(b.date+'T00:00');n.setDate(n.getDate()+1);dates=`${ds}/${iso(n).replace(/-/g,'')}`}
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:calTitle(b),dates,ctz:'Asia/Bangkok',details:calDetails(b),location:b.address||''});
+}
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m)}
+function icsUTC(dt){return dt.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
+function icsFold(line){const enc=new TextEncoder();let out=[],cur='',bytes=0;for(const ch of line){const n=enc.encode(ch).length;if(bytes+n>73){out.push(cur);cur=' ';bytes=1}cur+=ch;bytes+=n}out.push(cur);return out.join('\r\n')}
+function buildICS(list){
+ const [rh,rm]=(reminder.time||'15:00').split(':').map(Number),days=+reminder.days||1;
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MP Lab//Home Service//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:MP Lab นัดเจาะเลือด'];
+ for(const b of list){
+  const [y,mo,d]=b.date.split('-').map(Number),timed=b.type==='Home Service'&&b.time;
+  L.push('BEGIN:VEVENT','UID:'+b.id+'@mplab-homeservice','DTSTAMP:'+icsUTC(new Date()));
+  if(timed){const [h,m]=b.time.split(':').map(Number),s=new Date(y,mo-1,d,h,m);L.push('DTSTART:'+icsUTC(s),'DTEND:'+icsUTC(new Date(s.getTime()+45*60000)))}
+  else L.push('DTSTART;VALUE=DATE:'+b.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(new Date(y,mo-1,d+1)).replace(/-/g,''));
+  L.push('SUMMARY:'+icsEsc(calTitle(b)),'DESCRIPTION:'+icsEsc(calDetails(b)));
+  if(b.address)L.push('LOCATION:'+icsEsc(b.address));
+  L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(`${days===1?'พรุ่งนี้':'อีก '+days+' วัน'}มีนัด ${b.name} อย่าลืมส่งข้อความเตือนคนไข้`),'TRIGGER;VALUE=DATE-TIME:'+icsUTC(new Date(y,mo-1,d-days,rh,rm)),'END:VALARM');
+  if(timed)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('อีก 1 ชั่วโมงถึงนัด '+b.name),'TRIGGER:-PT60M','END:VALARM');
+  L.push('END:VEVENT');
+ }
+ L.push('END:VCALENDAR');
+ return L.map(icsFold).join('\r\n');
+}
+function exportICS(){
+ const t=iso(new Date()),list=bookings.filter(b=>b.status!=='ยกเลิก'&&b.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ if(!list.length){alert('ยังไม่มีนัดที่กำลังจะถึงค่ะ');return}
+ download(new Blob([buildICS(list)],{type:'text/calendar;charset=utf-8'}),'MP_Lab_นัดหมาย.ics');
+ alert(`ส่งออก ${list.length} นัดแล้ว เปิดไฟล์ที่ดาวน์โหลดเพื่อเพิ่มลงปฏิทินในมือถือค่ะ`);
+}
+function addToCalendar(id){
+ const b=bookings.find(x=>x.id===id);if(!b)return;
+ // iPhone calendar keeps the alarms from .ics; elsewhere Google Calendar's add-event page is more reliable.
+ if(isIOS())download(new Blob([buildICS([b])],{type:'text/calendar;charset=utf-8'}),'MP_Lab_'+b.date+'.ics');
+ else window.open(gcalLink(b),'_blank');
+}
+
+let voiceRecognition=null,voiceListening=false,voiceSpeaking=true,thVoice=null;
+try{voiceSpeaking=localStorage.getItem('mpVoiceMute')!=='1'}catch(e){}
+function pickThaiVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices();thVoice=vs.find(v=>/^th(-|_|$)/i.test(v.lang))||null}
+if('speechSynthesis'in window){pickThaiVoice();speechSynthesis.onvoiceschanged=pickThaiVoice}
+function voiceSay(text){
+ addVoiceMessage('bot',text);
+ if(!voiceSpeaking||!('speechSynthesis'in window))return;
+ try{
+  speechSynthesis.cancel();
+  // Short delay: on Android Chrome, speak() right after cancel() is often dropped.
+  setTimeout(()=>{
+   const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=1;u.pitch=1;
+   u.onstart=()=>{if(!voiceListening)setVoiceState('กำลังพูด...')};
+   u.onend=u.onerror=()=>{if(!voiceListening)setVoiceState('พร้อมใช้งาน')};
+   speechSynthesis.speak(u);
+  },120);
+ }catch(e){}
+}
+function addVoiceMessage(kind,text){
+ const log=$('voiceLog');const d=document.createElement('div');d.className='voice-bubble '+kind;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function setVoiceState(t){$('voiceState').textContent=t}
+function setMicUI(on){
+ const b=$('voiceStart');b.textContent=on?'⏹ กำลังฟัง... แตะเพื่อหยุด':'🎤 กดแล้วพูด';b.classList.toggle('listening',on);
+ $('voiceFab').classList.toggle('listening',on);
+}
+function updateMuteBtn(){const b=$('voiceMute');if(b)b.textContent=voiceSpeaking?'🔊 เสียงตอบ: เปิด':'🔇 เสียงตอบ: ปิด'}
+function toggleVoiceMute(){voiceSpeaking=!voiceSpeaking;try{localStorage.setItem('mpVoiceMute',voiceSpeaking?'0':'1')}catch(e){}if(!voiceSpeaking&&'speechSynthesis'in window)speechSynthesis.cancel();updateMuteBtn()}
+function openVoice(listen){$('voiceAssistant').classList.add('open');$('voiceBackdrop').classList.add('open');$('voiceFab').classList.add('on');if(listen)startVoice()}
+function hideVoicePanel(){$('voiceAssistant').classList.remove('open');$('voiceBackdrop').classList.remove('open');$('voiceFab').classList.remove('on')}
+function closeVoice(){stopVoice(true);if('speechSynthesis'in window)speechSynthesis.cancel();hideVoicePanel()}
+function toggleVoicePanel(){$('voiceAssistant').classList.contains('open')?closeVoice():openVoice(true)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('voiceAssistant').classList.contains('open'))closeVoice()});
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setVoiceState('ไม่รองรับเสียง');showVoiceText();voiceSay('เบราว์เซอร์นี้ยังไม่รองรับการพูดสั่งงาน กรุณาเปิดด้วย Google Chrome หรือพิมพ์ถามในช่องด้านล่างแทนค่ะ');return}
+ if(voiceListening){stopVoice();return}
+ if('speechSynthesis'in window)speechSynthesis.cancel(); // don't let the mic hear the bot's own voice
+ const rec=new SR();voiceRecognition=rec;
+ rec.lang='th-TH';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+ let handled=false;
+ rec.onstart=()=>{voiceListening=true;setVoiceState('กำลังฟัง...');setMicUI(true);$('voiceInterim').textContent='พูดได้เลยค่ะ...'};
+ rec.onresult=e=>{
+  let interim='',final='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript}
+  $('voiceInterim').textContent=(final||interim)?'“'+(final||interim)+'”':'';
+  if(final.trim()&&!handled){handled=true;addVoiceMessage('user',final.trim());handleVoiceCommand(final.trim())}
+ };
+ rec.onerror=e=>{
+  handled=true;
+  const insecure=location.protocol==='file:'||!window.isSecureContext;
+  const msg={
+   'not-allowed':insecure?'เบราว์เซอร์ไม่อนุญาตไมโครโฟนเมื่อเปิดจากไฟล์ในเครื่อง กรุณาเปิดผ่านลิงก์เว็บไซต์ https หรือใช้การพิมพ์ถามแทนค่ะ':'ยังไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณากดรูปแม่กุญแจข้างแถบที่อยู่ แล้วอนุญาตไมโครโฟนค่ะ',
+   'service-not-allowed':'เบราว์เซอร์นี้ปิดบริการรู้จำเสียงไว้ กรุณาใช้ Google Chrome หรือพิมพ์ถามแทนค่ะ',
+   'no-speech':'ไม่ได้ยินเสียงค่ะ กดปุ่มไมค์แล้วพูดอีกครั้งนะคะ',
+   'audio-capture':'ไม่พบไมโครโฟนในเครื่องนี้ค่ะ',
+   'network':'ระบบรู้จำเสียงต้องใช้อินเทอร์เน็ต กรุณาตรวจสอบการเชื่อมต่อค่ะ',
+   'language-not-supported':'เครื่องนี้ยังไม่รองรับการฟังภาษาไทย กรุณาพิมพ์ถามแทนค่ะ'
+  }[e.error];
+  if(e.error==='aborted')return;
+  setVoiceState('ฟังไม่สำเร็จ');
+  if(msg)voiceSay(msg);else voiceSay('เกิดปัญหาในการฟัง ('+e.error+') ลองอีกครั้งค่ะ');
+  if(e.error!=='no-speech'&&e.error!=='network')showVoiceText();
+ };
+ rec.onend=()=>{voiceListening=false;setMicUI(false);$('voiceInterim').textContent='';if($('voiceState').textContent==='กำลังฟัง...')setVoiceState('พร้อมใช้งาน')};
+ try{rec.start()}catch(e){voiceListening=false;setMicUI(false);setVoiceState('เริ่มไมค์ไม่ได้');voiceSay('เริ่มไมโครโฟนไม่ได้ กรุณาลองอีกครั้งค่ะ')}
+}
+function stopVoice(silent){if(voiceRecognition&&voiceListening){try{voiceRecognition.stop()}catch(e){}}voiceListening=false;setMicUI(false);if(!silent)setVoiceState('หยุดฟังแล้ว')}
+function showVoiceText(){$('voiceTextRow').style.display='flex'}
+function toggleVoiceText(){let x=$('voiceTextRow');x.style.display=x.style.display==='none'?'flex':'none';if(x.style.display==='flex')$('voiceText').focus()}
+function submitVoiceText(){let t=$('voiceText').value.trim();if(!t)return;addVoiceMessage('user',t);$('voiceText').value='';handleVoiceCommand(t)}
+function quickAsk(btn){const t=btn.textContent.trim();addVoiceMessage('user',t);handleVoiceCommand(t)}
+$('voiceText')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submitVoiceText()});
+function goTab(tab){const b=document.querySelector(`nav button[data-tab="${tab}"]`);if(b)b.click();window.scrollTo(0,0)}
+function thaiTime(t){return t?t.replace(':','.')+' น.':''}
+function namesOf(a,max=5){
+ const s=a.slice().sort((x,y)=>(x.time||'').localeCompare(y.time||'')).slice(0,max)
+  .map(b=>(b.type==='Home Service'&&b.time?thaiTime(b.time)+' ':'')+b.name).join(', ');
+ return s+(a.length>max?` และอีก ${a.length-max} ราย`:'');
+}
+function monthName(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long'})}
+function handleVoiceCommand(raw){
+ // Thai speech results insert spaces unpredictably, so match on text with all spaces removed.
+ const q=raw.toLowerCase().replace(/[\s?？!.,]+/g,'');
+ const active=bookings.filter(b=>b.status!=='ยกเลิก');
+ const now=new Date(),todayISO=iso(now),tomorrowISO=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+ const thisYM=todayISO.slice(0,7),prev=new Date(now.getFullYear(),now.getMonth()-1,1),prevYM=iso(prev).slice(0,7);
+
+ if(/ทำอะไรได้|คำสั่ง|วิธีใช้|ช่วยอะไร|^ช่วยด้วย$/.test(q)){
+  voiceSay('ถามได้ เช่น วันนี้หรือพรุ่งนี้มีนัดกี่ราย ต้องเตือนใครบ้าง งานถัดไป รายรับเดือนนี้หรือเดือนที่แล้ว ใครค้างชำระ งานของ MT part time ค้นหาคนไข้ด้วยชื่อหรือเบอร์โทร และสั่งเปิดหน้า เพิ่มนัด รายการบริการ รายรับ หรือประวัติคนไข้ค่ะ');
+  return;
+ }
+
+ // Reminders
+ if(/เตือน/.test(q)){
+  const d=remTargetISO(),list=remList(d),pend=list.filter(b=>!b.patientReminded);
+  if(!list.length){voiceSay(`${remLabelWord()}ยังไม่มีนัดที่ต้องเตือนค่ะ`);return}
+  if(!pend.length){voiceSay(`${remLabelWord()}มีนัด ${list.length} ราย เตือนคนไข้ครบทุกรายแล้วค่ะ`);return}
+  try{localStorage.removeItem('mpRemDismiss')}catch(e){}
+  goTab('home');hideVoicePanel();
+  voiceSay(`${remLabelWord()}มีนัด ${list.length} ราย ยังไม่ได้เตือน ${pend.length} ราย ได้แก่ ${pend.slice(0,5).map(b=>b.name).join(', ')} กดปุ่ม SMS หรือ LINE ที่หน้าภาพรวมเพื่อส่งข้อความเตือนได้เลยค่ะ`);
+  return;
+ }
+ // Patient search: "ค้นหาสมชาย", "หาคนไข้สมชาย", "ค้นหาเบอร์ 081..."
+ if(/ค้นหา|ค้นคนไข้|หาคนไข้|หาประวัติ|หาเบอร์|หาชื่อ|^หา/.test(q)){
+  let m=q.match(/(?:ค้นหา|ค้น|หา)(?:ประวัติ)?(?:คนไข้|ผู้ป่วย|ลูกค้า)?(?:ชื่อ|เบอร์โทร|เบอร์|โทร)?(.*)$/);
+  let term=(m?m[1]:'');
+  for(let i=0;i<3;i++)term=term.replace(/(ให้หน่อย|หน่อย|ให้ที|ค่ะ|คะ|ครับ|นะ|จ้ะ|จ้า)$/,'');
+  if(!term){voiceSay('ต้องการค้นหาชื่อหรือเบอร์โทรอะไรคะ ลองพูดว่า ค้นหาสมชาย');return}
+  const digits=term.replace(/\D/g,'');
+  const found=patients.filter(p=>{
+   const n=(p.name||'').toLowerCase().replace(/\s+/g,''),ph=String(p.phone||'').replace(/\D/g,'');
+   return n.includes(term)||(digits.length>=3&&ph.includes(digits));
+  });
+  if(!found.length){voiceSay(`ยังไม่พบประวัติที่ตรงกับ “${term}” ค่ะ ลองพูดชื่ออย่างเดียว หรือพูดเบอร์โทรอีกครั้ง`);return}
+  $('patientFilter').value=digits.length>=3&&!/[ก-๙a-z]/.test(term)?digits:term;
+  goTab('patients');hideVoicePanel();
+  const desc=found.slice(0,3).map(p=>{
+   const last=bookings.filter(b=>b.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+   return p.name+(last?` (ล่าสุด ${new Date(last.date).toLocaleDateString('th-TH',{day:'numeric',month:'short'})})`:'');
+  }).join(', ');
+  voiceSay(`พบ ${found.length} ราย: ${desc}${found.length>3?' และอื่น ๆ':''} เปิดหน้าประวัติคนไข้ให้แล้วค่ะ`);
+  return;
+ }
+
+ // Outstanding payments
+ if(/ค้างชำระ|ค้างจ่าย|ยังไม่ชำระ|ยังไม่จ่าย|ค้างเงิน|ยอดค้าง|รอเรียกเก็บ|ใครค้าง/.test(q)){
+  const due=active.filter(b=>total(b)-(+b.paid||0)>0&&b.payment!=='ชำระแล้ว');
+  const sum=due.reduce((s,b)=>s+total(b)-(+b.paid||0),0);
+  if(!due.length){voiceSay('ตอนนี้ไม่มีรายการค้างชำระค่ะ');return}
+  voiceSay(`มีรายการค้างชำระหรือรอเรียกเก็บ ${due.length} ราย รวม ${sum.toLocaleString('th-TH')} บาท ได้แก่ ${due.slice(0,5).map(b=>b.name).join(', ')}${due.length>5?' และอื่น ๆ':''}ค่ะ`);
+  return;
+ }
+
+ // Income
+ if(/รายรับ|รายได้|ยอดเงิน|ได้เงิน|ยอดขาย|ยอดรวม|เงินเข้า/.test(q)){
+  let label,a;
+  if(/วันนี้/.test(q)){label='วันนี้';a=active.filter(b=>b.date===todayISO)}
+  else if(/เดือนที่แล้ว|เดือนก่อน|เดือนที่ผ่านมา/.test(q)){label='เดือน'+monthName(prevYM);a=active.filter(b=>b.date&&b.date.startsWith(prevYM))}
+  else{label='เดือนนี้';a=active.filter(b=>b.date&&b.date.startsWith(thisYM))}
+  const paid=a.reduce((n,b)=>n+(+b.paid||0),0),gross=a.reduce((n,b)=>n+total(b),0);
+  voiceSay(`${label}มี ${a.length} รายการ ยอดค่าบริการรวม ${gross.toLocaleString('th-TH')} บาท รับเงินจริง ${paid.toLocaleString('th-TH')} บาท${gross>paid?` ยังค้างอีก ${(gross-paid).toLocaleString('th-TH')} บาท`:''}ค่ะ`);
+  return;
+ }
+
+ // Next job
+ if(/ถัดไป|ต่อไป|คิวต่อ|งานหน้า|นัดหน้า/.test(q)){
+  const nowHM=now.toTimeString().slice(0,5);
+  const next=active.filter(b=>b.type==='Home Service'&&b.status!=='ให้บริการแล้ว'&&(b.date>todayISO||(b.date===todayISO&&(b.time||'')>=nowHM)))
+   .sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
+  if(!next){voiceSay('ยังไม่มีงานเจาะเลือดที่บ้านที่กำลังจะถึงค่ะ');return}
+  const when=next.date===todayISO?'วันนี้':next.date===tomorrowISO?'พรุ่งนี้':new Date(next.date).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+  voiceSay(`งานถัดไปคือ ${next.name} ${when} ${thaiTime(next.time)}${next.address?' ที่อยู่ '+next.address:''} ผู้รับผิดชอบ ${next.assignee||'เจ้าของคลินิก'}${next.map?' มีลิงก์แผนที่ในรายการบริการค่ะ':'ค่ะ'}`);
+  return;
+ }
+
+ // MT part time
+ if(/เอ็มที|mt|พาร์ทไทม์|พาร์ตไทม์|parttime/.test(q)){
+  const a=active.filter(b=>b.assignee==='MT part time'&&b.date>=todayISO);
+  if(!a.length){voiceSay('ตอนนี้ไม่มีงานที่มอบหมายให้ MT part time ค่ะ');return}
+  voiceSay(`มีงานของ MT part time ที่กำลังจะถึง ${a.length} ราย ได้แก่ ${a.sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,5).map(b=>b.name+' วันที่ '+new Date(b.date).getDate()).join(', ')}ค่ะ`);
+  return;
+ }
+
+ // Today / tomorrow schedule
+ const day=/พรุ่งนี้/.test(q)?'tomorrow':/วันนี้/.test(q)?'today':null;
+ if(day&&/นัด|งาน|ราย|คน|ใคร|บ้าง|คิว|อะไร|เจาะ|บริการ/.test(q)){
+  const d=day==='today'?todayISO:tomorrowISO,label=day==='today'?'วันนี้':'พรุ่งนี้';
+  const a=active.filter(b=>b.date===d);
+  if(!a.length){voiceSay(`${label}ยังไม่มีรายการนัดค่ะ`);return}
+  const home=a.filter(b=>b.type==='Home Service').length,walk=a.length-home;
+  voiceSay(`${label}มีทั้งหมด ${a.length} ราย เป็นงานที่บ้าน ${home} ราย และ Walk-in ${walk} ราย ได้แก่ ${namesOf(a)}ค่ะ`);
+  return;
+ }
+
+ // Navigation
+ if(/เพิ่มนัด|เพิ่มการจอง|รับจอง|ลงนัด|จองใหม่|นัดใหม่|บันทึกใหม่|บันทึกบริการ|รับบริการ|เพิ่มคนไข้/.test(q)){
+  goTab('new');hideVoicePanel();voiceSay('เปิดหน้าบันทึกบริการใหม่แล้วค่ะ');return;
+ }
+ if(/รายการบริการ|รายการจอง|รายการนัด|ดูนัด|ดูรายการ/.test(q)){goTab('list');hideVoicePanel();voiceSay('เปิดหน้ารายการบริการแล้วค่ะ');return}
+ if(/หน้ารายรับ|รายงาน/.test(q)){goTab('report');hideVoicePanel();voiceSay('เปิดหน้ารายรับแล้วค่ะ');return}
+ if(/ประวัติคนไข้|ประวัติ/.test(q)){$('patientFilter').value='';goTab('patients');hideVoicePanel();voiceSay('เปิดหน้าประวัติคนไข้แล้วค่ะ');return}
+ if(/ตั้งค่า|สำรอง|ราคา/.test(q)){goTab('settings');hideVoicePanel();voiceSay('เปิดหน้าตั้งค่าแล้วค่ะ');return}
+ if(/หน้าแรก|ภาพรวม|หน้าหลัก/.test(q)){goTab('home');hideVoicePanel();voiceSay('เปิดหน้าภาพรวมแล้วค่ะ');return}
+
+ voiceSay('ขอโทษค่ะ ยังไม่เข้าใจคำสั่งนี้ ลองถามว่า วันนี้มีนัดกี่ราย งานถัดไป หรือรายรับเดือนนี้เท่าไหร่');
+}
+updateMuteBtn();
+
+async function init(){db=await openDB();await refresh();$('rateLab').value=rates.lab;$('rateTravel').value=rates.travel;$('rateService').value=rates.service;$('labFee').value=rates.lab;$('travelFee').value=rates.travel;$('serviceFee').value=rates.service;typeChanged();fillReminderForm();checkReminders()}
+init().catch(e=>alert('เปิดฐานข้อมูลไม่สำเร็จ: '+e.message));
+</script></body></html>
